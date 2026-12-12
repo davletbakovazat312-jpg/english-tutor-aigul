@@ -48,6 +48,7 @@ if(mapPanel){
 
  const closeStageThought=()=>{
   thought.hidden=true;
+  mapPanel.style.marginBottom='';
   mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});
   selectedPin=null;
  };
@@ -196,6 +197,3 @@ if(mapPanel){
   observer.observe(mapPanel);
  }
 }
-const demoBookingForm=document.querySelector("#trial-form");
-if(demoBookingForm){demoBookingForm.addEventListener("submit",event=>{event.preventDefault();const status=document.querySelector("#form-status");if(status)status.textContent="Заявка не отправлена: форма демонстрационная. Напишите Айгуль в сообщество ВКонтакте."})}
-
