@@ -929,3 +929,7 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 
 /* Keep FAQ question text upright when its answer is open. */
 .faq-new .faq-list details[open] summary span{transform:none!important}
+/* FAQ introduction: a calm, full-width subtitle that wraps cleanly. */
+.faq-new .faq-heading{display:block;padding-right:0!important;max-width:800px}
+.faq-new .faq-heading>p{max-width:780px;margin:16px 0 0;color:#5A6B7C!important;font:400 clamp(16px,1.2vw,18px)/1.65 var(--sans);text-wrap:pretty}
+@media(max-width:640px){.faq-new .faq-heading{margin-bottom:22px}.faq-new .faq-heading>p{margin-top:14px;font-size:16px;line-height:1.55}}
