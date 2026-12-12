@@ -926,3 +926,7 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 /* Clear the FAQ heading gutter after removing its decorative question mark. */
 .faq-heading{padding-right:0!important}
 .faq-kicker{padding-right:0!important}
+
+/* FAQ answers grow naturally; prevent scroll anchoring from moving the clicked question. */
+.faq-new .faq-list{overflow-anchor:none}
+.faq-new .faq-list details{height:auto;min-height:0}
