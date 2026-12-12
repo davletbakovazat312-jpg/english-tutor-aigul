@@ -107,32 +107,29 @@ if(mapPanel){
 const demoBookingForm=document.querySelector("#trial-form");
 if(demoBookingForm){demoBookingForm.addEventListener("submit",event=>{event.preventDefault();const status=document.querySelector("#form-status");if(status)status.textContent="Заявка не отправлена: форма демонстрационная. Напишите Айгуль в сообщество ВКонтакте."})}
 
-// Keep the opened FAQ question at its original viewport position while its answer expands.
+// Keep each FAQ question at its original viewport position during answer expansion.
 const faqList=document.querySelector(".faq-new .faq-list");
 if(faqList){
- let pendingFaqOpen=null;
- faqList.addEventListener("click",event=>{
-  const summary=event.target instanceof Element?event.target.closest("summary"):null;
+ faqList.querySelectorAll("details").forEach(details=>{
+  const summary=details.querySelector("summary");
   if(!summary)return;
-  const details=summary.closest("details");
-  if(!details||details.open)return;
-  pendingFaqOpen={summary,top:summary.getBoundingClientRect().top};
- },true);
- faqList.addEventListener("toggle",event=>{
-  const details=event.target,pending=pendingFaqOpen;
-  if(!(details instanceof HTMLDetailsElement)||!details.open||!pending||!details.contains(pending.summary))return;
-  pendingFaqOpen=null;
-  const deadline=performance.now()+320;
-  const restoreQuestionPosition=()=>{
-   const delta=pending.summary.getBoundingClientRect().top-pending.top;
-   if(Math.abs(delta)>1){
-    const root=document.documentElement,previousBehavior=root.style.scrollBehavior;
-    root.style.scrollBehavior="auto";
-    window.scrollTo(window.scrollX,window.scrollY+delta);
-    root.style.scrollBehavior=previousBehavior;
-   }
-   if(performance.now()<deadline)requestAnimationFrame(restoreQuestionPosition);
-  };
-  requestAnimationFrame(restoreQuestionPosition);
- },true);
+  let originalTop=null;
+  summary.addEventListener("click",()=>{originalTop=details.open?null:summary.getBoundingClientRect().top});
+  details.addEventListener("toggle",()=>{
+   if(!details.open||originalTop===null)return;
+   const top=originalTop;originalTop=null;
+   let frame=0;
+   const restorePosition=()=>{
+    const delta=summary.getBoundingClientRect().top-top;
+    if(Math.abs(delta)>1){
+     const root=document.documentElement,previousBehavior=root.style.scrollBehavior;
+     root.style.scrollBehavior="auto";
+     window.scrollTo(window.scrollX,window.scrollY+delta);
+     root.style.scrollBehavior=previousBehavior;
+    }
+    if(frame++<24)requestAnimationFrame(restorePosition);
+   };
+   requestAnimationFrame(restorePosition);
+  });
+ });
 }
