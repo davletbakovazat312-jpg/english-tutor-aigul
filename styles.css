@@ -910,3 +910,14 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 /* Keep the lesson invitation prominent and the review-status note clear. */
 .results-heading .results-subheading{max-width:720px!important;margin:14px 0 0!important;color:#5A6B7C!important;font-size:clamp(17px,1.35vw,19px)!important;line-height:1.65!important}
 .results-heading .results-disclosure{display:block;margin-top:14px;color:#5A6B7C;font-size:14px;line-height:1.6}
+
+
+/* Pricing hierarchy, accessible CTAs, and centered trial booking. */
+.pricing-section .price-card-featured{outline:0!important;border:2px solid #FF8C42!important;box-shadow:0 22px 54px rgba(30,42,56,.12)!important}
+.pricing-section .price-card-featured .price-badge{background:#FF8C42!important;color:#fff!important}
+.pricing-section .price-card .price-cta{display:flex;align-items:center;justify-content:center;background:#FF8C42!important;color:#fff!important;border:1px solid #FF8C42!important;text-decoration:none}
+.pricing-section .price-card .pair-cta{background:transparent!important;color:#1E2A38!important;border:1px solid #1E2A38!important;box-shadow:none!important}
+.pricing-cta-bottom{display:flex;flex-direction:column;align-items:center;gap:10px;margin:28px auto 0;text-align:center}
+.pricing-cta-bottom .pricing-main-cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:18px 32px;border:1px solid #FF8C42;border-radius:32px;background:#FF8C42!important;color:#fff!important;text-align:center;text-decoration:none;font:700 15px/1.25 var(--sans);box-shadow:0 12px 28px rgba(30,42,56,.12)}
+.pricing-cta-bottom p{margin:0;color:#526477;font:400 14px/1.55 var(--sans)}
+@media(max-width:620px){.pricing-cta-bottom{width:100%;margin-top:22px}.pricing-cta-bottom .pricing-main-cta{width:100%;max-width:420px;padding:16px 20px}}
