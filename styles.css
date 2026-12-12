@@ -556,3 +556,15 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .modern-map .map-thought[data-side="below"]::before{left:var(--pointer-x,50%);right:auto}
 .modern-map .map-thought::after{display:none!important}
 @media(max-width:640px){.modern-map .map-thought{width:calc(100% - 20px);max-width:380px;transform:none}}
+
+/* Active map point pulses; keep the supporting card below the road without a long connector. */
+.modern-map .map-thought::before,.modern-map .map-thought::after{display:none!important;content:none!important}
+.modern-map .map-pin.is-active{box-shadow:0 0 0 4px rgba(255,140,66,.18),0 6px 16px rgba(30,42,56,.18)}
+.modern-map .map-pin.is-active::after{content:"";position:absolute;inset:-6px;border:1.5px solid rgba(255,140,66,.58);border-radius:50%;pointer-events:none;animation:map-point-pulse 1.8s ease-out infinite}
+@keyframes map-point-pulse{0%{transform:scale(.86);opacity:.82}75%,100%{transform:scale(1.48);opacity:0}}
+.thought-meta{gap:5px}
+.thought-time-icon{font:600 11px/1 var(--sans);color:#1E2A38}
+.thought-time-value{font:inherit;color:inherit}
+.modern-map .quest-car{width:70px;filter:drop-shadow(0 4px 5px rgba(30,42,56,.3))}
+@media(max-width:640px){.modern-map .quest-car{width:58px}}
+@media(prefers-reduced-motion:reduce){.modern-map .map-pin.is-active::after{animation:none;opacity:.5;transform:scale(1.16)}}
