@@ -504,15 +504,15 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .testimonial-card{position:relative}
 .testimonial-card::before{content:"★★★★★";position:absolute;top:24px;right:22px;color:#FF8C42;font-family:Arial,sans-serif;font-size:11px;line-height:1;letter-spacing:2px;white-space:nowrap;pointer-events:none}
 .testimonial-icon,.testimonial-icon.star,.testimonial-icon.smile{background:#FF8C42!important;color:#FFFFFF!important}
-.testimonial-quote{position:relative;padding-top:25px}
-.testimonial-quote::before{content:"« »";position:absolute;top:0;left:0;color:rgba(255,140,66,.42);font-family:'Manrope',Arial,sans-serif;font-size:27px;font-weight:800;line-height:1;letter-spacing:-.14em;pointer-events:none}
+.testimonial-quote{position:relative}
+
 .testimonial-author{color:#1E2A38!important}
 .testimonial-author strong{color:#1E2A38!important;font-size:13px;font-weight:800}
 @media(max-width:640px){
  .trust-strip strong{font-size:clamp(24px,7vw,28px)!important}
  .testimonial-card::before{top:20px;right:18px;font-size:10px;letter-spacing:1.5px}
- .testimonial-quote{padding-top:23px}
- .testimonial-quote::before{font-size:25px}
+ 
+ 
 }
 
 /* Parent reviews: subtle indigo line-art illustrations. */
