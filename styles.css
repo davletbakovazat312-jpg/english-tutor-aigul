@@ -514,3 +514,10 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
  .testimonial-quote{padding-top:23px}
  .testimonial-quote::before{font-size:25px}
 }
+
+/* Parent reviews: subtle indigo line-art illustrations. */
+.testimonial-illustration{display:block;width:124px;height:72px;margin:10px 0 7px auto;flex:0 0 auto;overflow:visible}
+.testimonial-illustration *{fill:none;stroke:#1E2A38;stroke-opacity:.36;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.testimonial-author{color:#1E2A38!important;font-weight:700!important}
+.testimonial-author strong{color:#1E2A38!important;font-weight:800!important}
+@media(max-width:640px){.testimonial-illustration{width:108px;height:64px;margin:8px 0 6px auto}}
