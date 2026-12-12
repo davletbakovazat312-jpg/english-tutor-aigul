@@ -25,7 +25,7 @@ if(gameButton){
   setPhase(20500,'Bye-bye! — Пока!','is-wave',['is-thumb']);
   timers.push(window.setTimeout(()=>{
    removeGamePhases();gameCaption.textContent='Анимация закончилась. Нажмите Play ещё раз.';
-   gameButton.disabled=false;gameButton.innerHTML='<span aria-hidden="true">↻</span> Смотреть игру';
+   gameButton.disabled=false;gameButton.innerHTML='<span aria-hidden="true">▶</span> Смотреть игру';
   },27000));
  });
 }
@@ -50,7 +50,7 @@ if(mapPanel){
   const mapRect=mapPanel.getBoundingClientRect(),pinRect=pin.getBoundingClientRect();
   const width=thought.offsetWidth,height=thought.offsetHeight,pad=12,gap=12;
   const pinX=pinRect.left+pinRect.width/2-mapRect.left,pinY=pinRect.top+pinRect.height/2-mapRect.top;
-  if(window.matchMedia('(max-width: 640px)').matches){
+  if(window.matchMedia('(max-width: 760px)').matches){
    const top=mapRect.height+12;
    thought.dataset.side='below';
    thought.style.left=`${pad}px`;thought.style.top=`${top}px`;
@@ -73,7 +73,7 @@ if(mapPanel){
   thought.style.left=`${left}px`;thought.style.top=`${top}px`;
   thought.style.setProperty('--pointer-x',side==='right'?'0px':`${width}px`);
   thought.style.setProperty('--pointer-y',`${pinY-top}px`);
-  thought.style.setProperty('--pointer-length',`${Math.hypot(dx,dy)}px`);
+  thought.style.setProperty('--pointer-length',`${Math.max(0,Math.min(24,Math.hypot(dx,dy)-markerHalf))}px`);
   thought.style.setProperty('--pointer-angle',`${Math.atan2(dy,dx)}rad`);
  };
  const openStageThought=(pin)=>{
@@ -91,7 +91,7 @@ if(mapPanel){
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!thought.hidden){const pin=selectedPin;closeStageThought();lastAutoPin=pin;pin?.focus()}});
  window.addEventListener('resize',()=>{if(selectedPin&&!thought.hidden)placeThought(selectedPin)});
  if(questCar&&routeSvg&&routePath&&!reduceMotion&&'IntersectionObserver'in window){
-  const duration=24000,pathLength=routePath.getTotalLength();
+  const duration=32000,pathLength=routePath.getTotalLength();
   const animateCar=now=>{
    raf=0;if(!visible)return;
    if(startTime===null){
@@ -111,7 +111,7 @@ if(mapPanel){
    if(Math.abs(sample.x-displayPoint.x)+Math.abs(sample.y-displayPoint.y)<.001){sample=routePath.getPointAtLength(Math.max(0,displayDistance-.35))}
    const dx=(sample.x-displayPoint.x)*routeSvg.clientWidth/100,dy=(sample.y-displayPoint.y)*routeSvg.clientHeight/100;
    questCar.style.left=`${displayPoint.x}%`;questCar.style.top=`${displayPoint.y}%`;
-   questCar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
+   questCar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg) translateY(-30%)`;
    let nearest=null,nearestDistance=Infinity;
    for(const pin of mapPins){const x=parseFloat(pin.style.left||getComputedStyle(pin).left)/mapPanel.clientWidth*100;const y=parseFloat(pin.style.top||getComputedStyle(pin).top)/mapPanel.clientHeight*100;const delta=Math.hypot(point.x-x,point.y-y);if(delta<nearestDistance){nearestDistance=delta;nearest=pin}}
    if(!manualSelection&&nearestDistance<6.5&&nearest!==lastAutoPin){openStageThought(nearest);lastAutoPin=nearest}
