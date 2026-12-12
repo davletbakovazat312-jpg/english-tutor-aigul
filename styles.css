@@ -731,3 +731,7 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 
 /* Keep FAQ question text dark; the base summary span rule must not tint it orange. */
 .faq-new .faq-list summary span{color:#1E2A38!important;font-size:15px!important;line-height:1.45!important}
+
+/* Make the demo-only form disclosure readable on its white card. */
+.trial-form .form-demo-note{color:#5A6B7C!important;opacity:1!important}
+.trial-form .form-status{color:#1E2A38!important}
