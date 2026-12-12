@@ -541,3 +541,10 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
  .thought-title{font-size:15px}
  .thought-text{font-size:10.5px;line-height:1.4;margin-top:7px}
 }
+
+/* Place the lesson popup clear of the animated route; draw its pointer toward the selected marker. */
+.modern-map .map-thought{width:min(246px,calc(100% - 20px));transform:none;overflow:visible}
+.modern-map .map-thought::before{content:"";display:block!important;position:absolute;z-index:0;left:var(--pointer-x,50%);top:var(--pointer-y,50%);right:auto;bottom:auto;width:var(--pointer-length,0px);height:1px;border:0;border-radius:0;background:#91A7BA;transform:translateY(-50%) rotate(var(--pointer-angle,0rad));transform-origin:0 50%}
+.modern-map .map-thought[data-side="left"]::before{left:var(--pointer-x,50%);right:auto}
+.modern-map .map-thought::after{display:none!important}
+@media(max-width:640px){.modern-map .map-thought{width:min(218px,calc(100% - 16px));transform:none}}
