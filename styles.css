@@ -579,3 +579,31 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .thought-time-icon{color:#fff!important}
 .thought-icon[data-stage="1"],.thought-icon[data-stage="3"]{background:#1E2A38!important;color:#fff!important}
 @media(max-width:640px){.modern-map .map-thought{width:calc(100% - 24px);max-width:380px;min-height:208px;padding:14px 15px;border-radius:16px}.modern-map .map-thought::before{display:none!important;content:none!important}}
+
+/* Translator game: original kitty scarf and a quiet 27-second story animation. */
+.game-caption.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.game-clouds{transform-box:fill-box;transform-origin:center;transition:transform .5s ease}
+.game-speech{opacity:0;transform:translateY(8px);transform-box:fill-box;transform-origin:center;transition:opacity .35s ease,transform .35s ease}
+.screen-frame.is-playing .game-clouds{animation:cloud-float 4.5s ease-in-out infinite alternate}
+.screen-frame.is-playing .kitty-one{animation:kitty-breathe 2.4s ease-in-out infinite}
+.screen-frame.is-greeting .kitty-wave,.screen-frame.is-wave .kitty-wave{opacity:1;animation:kitty-wave 1.05s ease-in-out infinite;transform-box:view-box;transform-origin:356px 346px}
+.kitty-wave,.kitty-thumb{opacity:0}
+.kitty-paw-reach{opacity:0;transition:opacity .35s ease}
+.screen-frame.is-apple .kitty-paw-reach,.screen-frame.is-apple .game-apple{opacity:1}
+.screen-frame.is-apple .game-apple{animation:apple-show .75s cubic-bezier(.2,.8,.2,1) both}
+.screen-frame.is-phrase .game-speech{opacity:1;transform:translateY(0)}
+.screen-frame.is-thumb .kitty-thumb{opacity:1;animation:thumb-pop .6s ease-out both;transform-box:view-box;transform-origin:356px 346px}
+.screen-frame.is-wave .kitty-thumb{opacity:0}
+.screen-frame.is-playing .kitty-wave{transform-box:view-box;transform-origin:356px 346px}
+@keyframes cloud-float{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+@keyframes kitty-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes kitty-wave{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
+@keyframes apple-show{0%{transform:translateY(28px) scale(.72);opacity:0}75%{transform:translateY(-5px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes thumb-pop{0%{transform:translateY(24px) scale(.85)}75%{transform:translateY(-4px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ .screen-frame.is-playing .game-clouds,.screen-frame.is-playing .kitty-one,.screen-frame.is-greeting .kitty-wave,.screen-frame.is-wave .kitty-wave,.screen-frame.is-apple .game-apple,.screen-frame.is-thumb .kitty-thumb{animation:none!important}
+ .screen-frame.is-apple .kitty-paw-reach,.screen-frame.is-apple .game-apple,.screen-frame.is-phrase .game-speech,.screen-frame.is-greeting .kitty-wave,.screen-frame.is-wave .kitty-wave,.screen-frame.is-thumb .kitty-thumb{opacity:1}
+}
+
+.game-apple{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s ease}
+.screen-frame.is-apple .game-apple{opacity:1}
