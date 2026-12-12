@@ -738,3 +738,86 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 
 #about br.teacher-title-break{display:none}
 @media(max-width:640px){#about br.teacher-title-break{display:block}#about .teacher-content h2{font-size:clamp(30px,8vw,39px)}}
+
+
+/* Lighten the final contact and footer to match the airy-cloud palette. */
+.contact.final-contact{
+  background:#F0F4F8!important;
+  color:#1E2A38!important;
+}
+.contact.final-contact::before,
+.contact.final-contact::after{
+  border-color:rgba(30,42,56,.09)!important;
+}
+.final-kicker,
+.final-copy h2,
+.final-copy h2 em,
+.final-lead,
+.final-vk-profile,
+.contact-availability{
+  color:#1E2A38!important;
+}
+.final-vk-link{
+  background:transparent!important;
+  border:1px solid #1E2A38!important;
+  color:#1E2A38!important;
+  box-shadow:none!important;
+}
+.final-vk-link:hover{
+  background:#EAEFF3!important;
+  border-color:#1E2A38!important;
+}
+.trial-form{
+  border-color:#D5DEE8!important;
+  border-radius:26px!important;
+  background:#FFFFFF!important;
+  color:#1E2A38!important;
+  box-shadow:0 16px 38px rgba(30,42,56,.09)!important;
+}
+.form-kicker,
+.trial-form h3,
+.trial-form label,
+.trial-form p,
+.trial-form li{
+  color:#1E2A38!important;
+}
+.trial-form input{
+  border-color:#CFD9E4!important;
+  background:#FFFFFF!important;
+  color:#1E2A38!important;
+}
+.form-demo-note{
+  font-size:12px!important;
+  line-height:1.55!important;
+  color:#1E2A38!important;
+}
+.trial-submit{
+  min-height:54px;
+  border:0!important;
+  border-radius:30px!important;
+  background:#FF8C42!important;
+  color:#FFFFFF!important;
+  box-shadow:none!important;
+}
+.trial-submit:hover{
+  background:#E97528!important;
+}
+.site-footer{
+  grid-template-columns:auto 1fr auto;
+  border-top:1px solid #D5DEE8!important;
+  background:#E2E8F0!important;
+  color:#1E2A38!important;
+}
+.site-footer .brand,
+.site-footer .brand small,
+.site-footer>span,
+.site-footer>a:not(.brand){
+  color:#1E2A38!important;
+}
+.site-footer>span{justify-self:center}
+.site-footer>a:not(.brand){justify-self:end}
+@media(max-width:640px){
+  .site-footer{grid-template-columns:1fr!important}
+  .site-footer>span,
+  .site-footer>a:not(.brand){grid-column:1;justify-self:start}
+}
