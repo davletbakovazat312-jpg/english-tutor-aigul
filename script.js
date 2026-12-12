@@ -20,8 +20,8 @@ if(gameButton){
   screen.classList.add('is-playing','is-greeting');
   gameCaption.textContent='Hello! — Привет!';
   setPhase(4500,'Look! An apple — Смотри, яблоко!','is-apple',['is-greeting']);
-  setPhase(9000,'APPLE! — Яблоко!','is-phrase',['is-apple']);
-  setPhase(15500,'Great! — Отлично!','is-thumb',['is-phrase']);
+  setPhase(9000,'APPLE! — Яблоко!','is-phrase',[]);
+  setPhase(15500,'Great! — Отлично!','is-thumb',['is-phrase','is-apple']);
   setPhase(20500,'Bye-bye! — Пока!','is-wave',['is-thumb']);
   timers.push(window.setTimeout(()=>{
    removeGamePhases();gameCaption.textContent='Анимация закончилась. Нажмите Play ещё раз.';
