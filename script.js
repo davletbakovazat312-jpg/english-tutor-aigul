@@ -114,7 +114,9 @@ if(faqList){
   const summary=details.querySelector("summary");
   if(!summary)return;
   let originalTop=null;
-  summary.addEventListener("click",()=>{originalTop=details.open?null:summary.getBoundingClientRect().top});
+  const rememberPosition=()=>{originalTop=details.open?null:summary.getBoundingClientRect().top};
+  summary.addEventListener("pointerdown",rememberPosition);
+  summary.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")rememberPosition()});
   details.addEventListener("toggle",()=>{
    if(!details.open||originalTop===null)return;
    const top=originalTop;originalTop=null;
