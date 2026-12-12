@@ -921,3 +921,8 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .pricing-cta-bottom .pricing-main-cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:18px 32px;border:1px solid #FF8C42;border-radius:32px;background:#FF8C42!important;color:#fff!important;text-align:center;text-decoration:none;font:700 15px/1.25 var(--sans);box-shadow:0 12px 28px rgba(30,42,56,.12)}
 .pricing-cta-bottom p{margin:0;color:#526477;font:400 14px/1.55 var(--sans)}
 @media(max-width:620px){.pricing-cta-bottom{width:100%;margin-top:22px}.pricing-cta-bottom .pricing-main-cta{width:100%;max-width:420px;padding:16px 20px}}
+
+
+/* Clear the FAQ heading gutter after removing its decorative question mark. */
+.faq-heading{padding-right:0!important}
+.faq-kicker{padding-right:0!important}
