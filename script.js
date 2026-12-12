@@ -17,7 +17,7 @@ if(mapPanel){
  const routeSvg=mapPanel.querySelector('.map-route');
  const routePath=mapPanel.querySelector('.map-route-path');
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let selectedPin=null,lastAutoPin=null,raf=0,startTime=null,visible=false;
+ let selectedPin=null,lastAutoPin=null,manualSelection=false,raf=0,startTime=null,visible=false;
  const closeStageThought=()=>{thought.hidden=true;mapPanel.style.marginBottom='';mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
  const placeThought=(pin)=>{
   const mapRect=mapPanel.getBoundingClientRect(),pinRect=pin.getBoundingClientRect();
@@ -57,6 +57,7 @@ if(mapPanel){
   requestAnimationFrame(()=>placeThought(pin));
  };
  mapPins.forEach(pin=>pin.addEventListener('click',()=>{
+  manualSelection=true;
   if(selectedPin===pin){closeStageThought();lastAutoPin=pin;return}
   openStageThought(pin);lastAutoPin=pin;
  }));
@@ -86,7 +87,7 @@ if(mapPanel){
    questCar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
    let nearest=null,nearestDistance=Infinity;
    for(const pin of mapPins){const x=parseFloat(pin.style.left||getComputedStyle(pin).left)/mapPanel.clientWidth*100;const y=parseFloat(pin.style.top||getComputedStyle(pin).top)/mapPanel.clientHeight*100;const delta=Math.hypot(point.x-x,point.y-y);if(delta<nearestDistance){nearestDistance=delta;nearest=pin}}
-   if(nearestDistance<6.5&&nearest!==lastAutoPin){openStageThought(nearest);lastAutoPin=nearest}
+   if(!manualSelection&&nearestDistance<6.5&&nearest!==lastAutoPin){openStageThought(nearest);lastAutoPin=nearest}
    raf=requestAnimationFrame(animateCar);
   };  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!raf){startTime=null;raf=requestAnimationFrame(animateCar)}else if(!visible){cancelAnimationFrame(raf);raf=0;startTime=null}},{threshold:.01});
   observer.observe(mapPanel);
