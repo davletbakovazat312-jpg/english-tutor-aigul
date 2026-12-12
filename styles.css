@@ -956,3 +956,8 @@ header,header a,.brand,nav a{color:#1E2A38!important}
  .word-wave .word-wave-mobile{display:block!important;width:100%!important;height:auto!important;max-width:none!important;overflow:hidden!important;aspect-ratio:390/150}
  .word-wave-mobile .wave-words{font-size:12px!important;stroke-width:2px!important}
 }
+/* Embedded English clip in the tablet frame. */
+.screen-display.video-display{aspect-ratio:16/9;background:#121820}
+.screen-display.video-display .youtube-clip{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.screen-caption-link{display:block;margin:6px auto 0;color:#1E2A38;text-align:center;font:500 12px/1.5 var(--sans);text-underline-offset:3px}
+.screen-caption-link:focus-visible{outline:2px solid #FF8C42;outline-offset:3px;border-radius:4px}
