@@ -715,12 +715,12 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .hero h1 em{color:#FF8C42!important}
 
 /* Audit pass: keep the map card compact and FAQ controls on-brand. */
-#how-it-works .modern-map .map-thought{width:min(280px,calc(100% - 24px))!important;max-width:320px;min-height:184px;padding:20px 24px!important}
+#how-it-works .modern-map .map-thought{box-sizing:border-box!important;width:calc(100% - 24px)!important;max-width:none!important;min-height:184px;padding:20px 24px!important}
 #how-it-works .thought-text{font-size:13px!important;line-height:1.45!important}
 .faq-new .faq-list summary::before{background:transparent!important;color:#FF8C42!important;border-color:#FF8C42!important}
 .faq-new .faq-list details[open] summary::before{background:transparent!important;color:#FF8C42!important;border-color:#FF8C42!important}
 @media(max-width:760px){
- #how-it-works .modern-map .map-thought{width:min(280px,calc(100% - 24px))!important;min-height:208px;padding:16px 18px!important}
+ #how-it-works .modern-map .map-thought{box-sizing:border-box!important;width:calc(100% - 24px)!important;max-width:none!important;min-height:208px;padding:16px 18px!important}
  #how-it-works .thought-text{font-size:12.5px!important}
 }
 
