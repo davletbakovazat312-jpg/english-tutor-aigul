@@ -8,6 +8,7 @@ if(mapPanel){
  const mapPins=[...mapPanel.querySelectorAll('.map-pin')];
  const thought=mapPanel.querySelector('.map-thought');
  const thoughtMeta=thought.querySelector('.thought-meta');
+ const thoughtTime=thought.querySelector('.thought-time-value');
  const thoughtStage=thought.querySelector('.thought-stage');
  const thoughtIcon=thought.querySelector('.thought-icon');
  const thoughtTitle=thought.querySelector('.thought-title');
@@ -28,16 +29,12 @@ if(mapPanel){
   const dx=pinX-anchorX,dy=pinY-top;
   thought.dataset.side='below';
   thought.style.left=`${left}px`;thought.style.top=`${top}px`;
-  thought.style.setProperty('--pointer-x',`${anchorX-left}px`);
-  thought.style.setProperty('--pointer-y',`${anchorY}px`);
-  thought.style.setProperty('--pointer-length',`${Math.hypot(dx,dy)}px`);
-  thought.style.setProperty('--pointer-angle',`${Math.atan2(dy,dx)}rad`);
   mapPanel.style.marginBottom=`${height+24}px`;
  };
  const openStageThought=(pin)=>{
   if(!pin)return;
   mapPins.forEach(item=>{item.classList.toggle('is-active',item===pin);item.setAttribute('aria-expanded',String(item===pin))});
-  selectedPin=pin;thoughtStage.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')}`;thoughtMeta.textContent=pin.dataset.time;
+  selectedPin=pin;thoughtStage.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')}`;thoughtTime.textContent=pin.dataset.time;
   thoughtIcon.textContent=['☀','✦','“','★'][Number(pin.dataset.stage)]||'✦';thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
   requestAnimationFrame(()=>placeThought(pin));
  };
