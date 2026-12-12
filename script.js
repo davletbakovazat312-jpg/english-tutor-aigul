@@ -35,72 +35,167 @@ const mapPanel=document.querySelector('.map-visual');
 if(mapPanel){
  const mapPins=[...mapPanel.querySelectorAll('.map-pin')];
  const thought=mapPanel.querySelector('.map-thought');
- const thoughtMeta=thought.querySelector('.thought-meta');
- const thoughtTime=thought.querySelector('.thought-time-value');
- const thoughtStage=thought.querySelector('.thought-stage');
- const thoughtTitle=thought.querySelector('.thought-title');
- const thoughtText=thought.querySelector('.thought-text');
+ const thoughtTime=thought?.querySelector('.thought-time-value');
+ const thoughtStage=thought?.querySelector('.thought-stage');
+ const thoughtTitle=thought?.querySelector('.thought-title');
+ const thoughtText=thought?.querySelector('.thought-text');
  const questCar=mapPanel.querySelector('.quest-car');
  const routeSvg=mapPanel.querySelector('.map-route');
  const routePath=mapPanel.querySelector('.map-route-path');
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let selectedPin=null,lastAutoPin=null,manualSelection=false,raf=0,startTime=null,visible=false;
- const closeStageThought=()=>{thought.hidden=true;mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
- const placeThought=(pin)=>{
-  if(!pin)return;
-  const mapRect=mapPanel.getBoundingClientRect(),pad=12;
+ let selectedPin=null,activeZonePin=null,manualUntil=0,raf=0,startTime=null,elapsedBeforePause=0,visible=false;
+ let carStartDistance=0,carStopDistance=0,pinStops=[],pinWindows=[],metricsReady=false,resizeTimer=0;
+
+ const closeStageThought=()=>{
+  thought.hidden=true;
+  mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});
+  selectedPin=null;
+ };
+ const placeThought=()=>{
+  const mapRect=mapPanel.getBoundingClientRect();
   thought.dataset.side='below';
-  thought.style.left=`${pad}px`;
-  thought.style.top=`${mapRect.height+12}px`;
+  thought.style.left='12px';
+  thought.style.top=(mapRect.height+12)+'px';
   thought.style.setProperty('--pointer-length','0px');
   mapPanel.style.marginBottom='248px';
  };
  const openStageThought=(pin)=>{
   if(!pin)return;
   mapPins.forEach(item=>{item.classList.toggle('is-active',item===pin);item.setAttribute('aria-expanded',String(item===pin))});
-  selectedPin=pin;thoughtStage.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')}`;thoughtTime.textContent=pin.dataset.time;
-  thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
-  requestAnimationFrame(()=>placeThought(pin));
+  selectedPin=pin;
+  thoughtStage.textContent='ЭТАП '+String(Number(pin.dataset.stage)+1).padStart(2,'0');
+  thoughtTime.textContent=pin.dataset.time;
+  thoughtTitle.textContent=pin.dataset.title;
+  thoughtText.textContent=pin.dataset.copy;
+  thought.hidden=false;
+  if(!reduceMotion&&typeof thought.animate==='function'){
+   thought.animate([
+    {opacity:0,transform:'translateY(calc(-50% + 7px)) scale(.985)'},
+    {opacity:1,transform:'translateY(-50%) scale(1)'}
+   ],{duration:230,easing:'cubic-bezier(.2,.7,.25,1)'});
+  }
+  requestAnimationFrame(placeThought);
  };
  mapPanel.style.marginBottom='248px';
  mapPins.forEach(pin=>pin.addEventListener('click',()=>{
-  manualSelection=true;
-  if(selectedPin===pin){lastAutoPin=pin;return}
-  openStageThought(pin);lastAutoPin=pin;
+  manualUntil=performance.now()+6500;
+  openStageThought(pin);
  }));
- openStageThought(mapPins[0]);lastAutoPin=mapPins[0];
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!thought.hidden){const pin=selectedPin;closeStageThought();lastAutoPin=pin;pin?.focus()}});
- window.addEventListener('resize',()=>{if(selectedPin&&!thought.hidden)placeThought(selectedPin)});
+ openStageThought(mapPins[0]);
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!thought.hidden){
+   const pin=selectedPin;
+   closeStageThought();
+   manualUntil=performance.now()+6500;
+   pin?.focus();
+  }
+ });
+
+ const refreshRouteMetrics=pathLength=>{
+  const routeRect=routeSvg.getBoundingClientRect();
+  if(!routeRect.width||!routeRect.height)return;
+  pinStops=mapPins.map(pin=>{
+   const pinRect=pin.getBoundingClientRect();
+   const targetX=((pinRect.left+pinRect.width/2-routeRect.left)/routeRect.width)*100;
+   const targetY=((pinRect.top+pinRect.height/2-routeRect.top)/routeRect.height)*100;
+   let closestAlong=0,closestPixels=Infinity;
+   for(let d=0;d<=pathLength;d+=.5){
+    const point=routePath.getPointAtLength(Math.min(d,pathLength));
+    const dx=(point.x-targetX)*routeRect.width/100;
+    const dy=(point.y-targetY)*routeRect.height/100;
+    const pixels=Math.hypot(dx,dy);
+    if(pixels<closestPixels){closestPixels=pixels;closestAlong=d}
+   }
+   return {pin,distance:closestAlong};
+  });
+  const ordered=[...pinStops].sort((a,b)=>a.distance-b.distance);
+  const gaps=ordered.slice(1).map((item,index)=>item.distance-ordered[index].distance).filter(gap=>gap>0);
+  const minGap=gaps.length?Math.min(...gaps):pathLength/Math.max(1,mapPins.length);
+  const baseWindow=Math.min(pathLength*.025,minGap*.3);
+
+  const routeBounds=routeSvg.getBoundingClientRect();
+  const firstRect=mapPins[0].getBoundingClientRect();
+  const lastRect=mapPins[mapPins.length-1].getBoundingClientRect();
+  const firstX=firstRect.left+firstRect.width/2-routeBounds.left;
+  const firstY=firstRect.top+firstRect.height/2-routeBounds.top;
+  carStartDistance=0;
+  for(let d=0;d<=pathLength;d+=.25){
+   const point=routePath.getPointAtLength(Math.min(d,pathLength));
+   if(Math.hypot(point.x*routeBounds.width/100-firstX,point.y*routeBounds.height/100-firstY)>=64){carStartDistance=d;break}
+  }
+  const lastX=lastRect.left+lastRect.width/2-routeBounds.left;
+  const lastY=lastRect.top+lastRect.height/2-routeBounds.top;
+  carStopDistance=pathLength;
+  for(let d=pathLength;d>0;d-=.25){
+   const point=routePath.getPointAtLength(Math.max(0,d));
+   if(Math.hypot(point.x*routeBounds.width/100-lastX,point.y*routeBounds.height/100-lastY)>=72){carStopDistance=d;break}
+  }
+  pinWindows=pinStops.map((stop,index)=>{
+   let windowSize=baseWindow;
+   if(index===0)windowSize=Math.max(windowSize,carStartDistance-stop.distance+1);
+   if(index===pinStops.length-1)windowSize=Math.max(windowSize,stop.distance-carStopDistance+1);
+   return Math.max(0,windowSize);
+  });
+  metricsReady=true;
+ };
+
+ window.addEventListener('resize',()=>{
+  if(selectedPin&&!thought.hidden)placeThought();
+  if(questCar&&routePath){
+   window.clearTimeout(resizeTimer);
+   resizeTimer=window.setTimeout(()=>{
+    metricsReady=false;
+    refreshRouteMetrics(routePath.getTotalLength());
+   },120);
+  }
+ });
+
  if(questCar&&routeSvg&&routePath&&!reduceMotion&&'IntersectionObserver'in window){
   const duration=32000,pathLength=routePath.getTotalLength();
   const animateCar=now=>{
-   raf=0;if(!visible)return;
-   if(startTime===null){
-    startTime=now;
-    const firstPin=mapPins[0],endPin=mapPins[mapPins.length-1],mapRect=mapPanel.getBoundingClientRect(),firstRect=firstPin.getBoundingClientRect(),endRect=endPin.getBoundingClientRect();
-    const firstX=firstRect.left+firstRect.width/2-mapRect.left,firstY=firstRect.top+firstRect.height/2-mapRect.top;
-    window.mapCarStartDistance=0;
-    for(let d=0;d<pathLength;d+=.25){const p=routePath.getPointAtLength(d);const px=p.x*mapRect.width/100,py=p.y*mapRect.height/100;if(Math.hypot(px-firstX,py-firstY)>=64){window.mapCarStartDistance=d;break}}
-    const endX=endRect.left+endRect.width/2-mapRect.left,endY=endRect.top+endRect.height/2-mapRect.top;
-    window.mapCarStopDistance=pathLength;
-    for(let d=pathLength;d>0;d-=.25){const p=routePath.getPointAtLength(d);const px=p.x*mapRect.width/100,py=p.y*mapRect.height/100;if(Math.hypot(px-endX,py-endY)>=72){window.mapCarStopDistance=d;break}}
-   }
+   raf=0;
+   if(!visible)return;
+   if(startTime===null)startTime=now-elapsedBeforePause;
+   if(!metricsReady)refreshRouteMetrics(pathLength);
+
    const phase=((now-startTime)%duration)/duration*Math.PI*2;
-   const progress=(1-Math.cos(phase))/2,direction=Math.sin(phase)>=0?1:-1;
-   const distance=pathLength*progress,point=routePath.getPointAtLength(distance);
-   const displayDistance=Math.max(window.mapCarStartDistance||0,Math.min(distance,window.mapCarStopDistance||pathLength));
+   const progress=(1-Math.cos(phase))/2;
+   const direction=Math.sin(phase)>=0?1:-1;
+   const logicalDistance=pathLength*progress;
+   const displayDistance=Math.max(carStartDistance,Math.min(logicalDistance,carStopDistance));
    const displayPoint=routePath.getPointAtLength(displayDistance);
-   let sampleDistance=Math.max(0,Math.min(window.mapCarStopDistance||pathLength,displayDistance+direction*.35));
+   const sampleDistance=Math.max(0,Math.min(carStopDistance,displayDistance+direction*.35));
    let sample=routePath.getPointAtLength(sampleDistance);
-   if(Math.abs(sample.x-displayPoint.x)+Math.abs(sample.y-displayPoint.y)<.001){sample=routePath.getPointAtLength(Math.max(0,displayDistance-.35))}
-   const dx=(sample.x-displayPoint.x)*routeSvg.clientWidth/100,dy=(sample.y-displayPoint.y)*routeSvg.clientHeight/100;
-   questCar.style.left=`${displayPoint.x}%`;questCar.style.top=`${displayPoint.y}%`;
-   questCar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg) translateY(-30%)`;
-   let nearest=null,nearestDistance=Infinity;
-   for(const pin of mapPins){const x=parseFloat(pin.style.left||getComputedStyle(pin).left)/mapPanel.clientWidth*100;const y=parseFloat(pin.style.top||getComputedStyle(pin).top)/mapPanel.clientHeight*100;const delta=Math.hypot(point.x-x,point.y-y);if(delta<nearestDistance){nearestDistance=delta;nearest=pin}}
-   if(!manualSelection&&nearestDistance<6.5&&nearest!==lastAutoPin){openStageThought(nearest);lastAutoPin=nearest}
+   if(Math.abs(sample.x-displayPoint.x)+Math.abs(sample.y-displayPoint.y)<.001){
+    sample=routePath.getPointAtLength(Math.max(0,displayDistance-.35));
+   }
+   const dx=(sample.x-displayPoint.x)*routeSvg.clientWidth/100;
+   const dy=(sample.y-displayPoint.y)*routeSvg.clientHeight/100;
+   questCar.style.left=displayPoint.x+'%';
+   questCar.style.top=displayPoint.y+'%';
+   questCar.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)*180/Math.PI+'deg) translateY(-30%)';
+
+   const zoneIndex=pinStops.findIndex((stop,index)=>Math.abs(displayDistance-stop.distance)<=pinWindows[index]);
+   const nextZone=zoneIndex<0?null:pinStops[zoneIndex].pin;
+   if(nextZone!==activeZonePin){
+    activeZonePin=nextZone;
+    if(nextZone&&performance.now()>=manualUntil&&(selectedPin!==nextZone||thought.hidden))openStageThought(nextZone);
+   }
    raf=requestAnimationFrame(animateCar);
-  };  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!raf){startTime=null;raf=requestAnimationFrame(animateCar)}else if(!visible){cancelAnimationFrame(raf);raf=0;startTime=null}},{threshold:.01});
+  };
+  const observer=new IntersectionObserver(entries=>{
+   visible=entries[0].isIntersecting;
+   if(visible&&!raf){
+    if(!metricsReady)refreshRouteMetrics(pathLength);
+    if(startTime===null)startTime=performance.now()-elapsedBeforePause;
+    raf=requestAnimationFrame(animateCar);
+   }else if(!visible&&raf){
+    elapsedBeforePause=startTime===null?elapsedBeforePause:performance.now()-startTime;
+    cancelAnimationFrame(raf);
+    raf=0;
+    startTime=null;
+   }
+  },{threshold:.01});
   observer.observe(mapPanel);
  }
 }
