@@ -17,43 +17,22 @@ if(mapPanel){
  const routePath=mapPanel.querySelector('.map-route-path');
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let selectedPin=null,lastAutoPin=null,raf=0,startTime=null,visible=false;
- const closeStageThought=()=>{thought.hidden=true;mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
+ const closeStageThought=()=>{thought.hidden=true;mapPanel.style.marginBottom='';mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
  const placeThought=(pin)=>{
   const mapRect=mapPanel.getBoundingClientRect(),pinRect=pin.getBoundingClientRect();
-  const width=thought.offsetWidth,height=thought.offsetHeight,pad=10,gap=16;
+  const width=thought.offsetWidth,height=thought.offsetHeight,pad=10;
   const pinX=pinRect.left+pinRect.width/2-mapRect.left,pinY=pinRect.top+pinRect.height/2-mapRect.top;
-  const clamp=(value,max)=>Math.max(pad,Math.min(max-pad,value));
-  const candidates=[
-   {left:pad,top:pad},{left:mapRect.width-width-pad,top:pad},
-   {left:pad,top:mapRect.height-height-pad},{left:mapRect.width-width-pad,top:mapRect.height-height-pad},
-   {left:pinX+gap,top:pinY-height/2},{left:pinX-width-gap,top:pinY-height/2},
-   {left:pinX-width/2,top:pinY-height-gap},{left:pinX-width/2,top:pinY+gap}
-  ].map(point=>({left:clamp(point.left,mapRect.width-width),top:clamp(point.top,mapRect.height-height)}));
-  const samples=Array.from({length:80},(_,i)=>routePath.getPointAtLength(routePath.getTotalLength()*i/79));
-  const scaleX=routeSvg.clientWidth/100,scaleY=routeSvg.clientHeight/100;
-  const score=rect=>{
-   const hitRoute=samples.reduce((hits,point)=>{
-    const x=point.x*scaleX,y=point.y*scaleY;
-    return hits+(x>=rect.left-12&&x<=rect.left+width+12&&y>=rect.top-12&&y<=rect.top+height+12?1:0);
-   },0);
-   const overlaps=mapPins.filter(item=>item!==pin).filter(item=>{
-    const box=item.getBoundingClientRect(),x=box.left+box.width/2-mapRect.left,y=box.top+box.height/2-mapRect.top;
-    return x>=rect.left-24&&x<=rect.left+width+24&&y>=rect.top-24&&y<=rect.top+height+24;
-   }).length;
-   const carBox=questCar?.getBoundingClientRect(),carHit=carBox&&carBox.width>0&&carBox.right>mapRect.left+rect.left&&carBox.left<mapRect.left+rect.left+width&&carBox.bottom>mapRect.top+rect.top&&carBox.top<mapRect.top+rect.top+height;
-   const dx=Math.max(rect.left-pinX,0,pinX-(rect.left+width)),dy=Math.max(rect.top-pinY,0,pinY-(rect.top+height));
-   return hitRoute*4+overlaps*100+(carHit?500:0)+Math.hypot(dx,dy)*.08;
-  };
-  const best=candidates.reduce((chosen,item)=>score(item)<score(chosen)?item:chosen,candidates[0]);
-  const anchorX=Math.max(best.left+12,Math.min(best.left+width-12,pinX));
-  const anchorY=Math.max(best.top+12,Math.min(best.top+height-12,pinY));
-  const dx=pinX-anchorX,dy=pinY-anchorY;
-  thought.dataset.side=pinX<best.left?'right':pinX>best.left+width?'left':pinY<best.top?'bottom':'top';
-  thought.style.left=`${best.left}px`;thought.style.top=`${best.top}px`;
-  thought.style.setProperty('--pointer-x',`${anchorX-best.left}px`);
-  thought.style.setProperty('--pointer-y',`${anchorY-best.top}px`);
+  const left=Math.max(pad,Math.min(mapRect.width-width-pad,pinX-width/2));
+  const top=mapRect.height+12;
+  const anchorX=Math.max(left+12,Math.min(left+width-12,pinX)),anchorY=0;
+  const dx=pinX-anchorX,dy=pinY-top;
+  thought.dataset.side='below';
+  thought.style.left=`${left}px`;thought.style.top=`${top}px`;
+  thought.style.setProperty('--pointer-x',`${anchorX-left}px`);
+  thought.style.setProperty('--pointer-y',`${anchorY}px`);
   thought.style.setProperty('--pointer-length',`${Math.hypot(dx,dy)}px`);
   thought.style.setProperty('--pointer-angle',`${Math.atan2(dy,dx)}rad`);
+  mapPanel.style.marginBottom=`${height+24}px`;
  };
  const openStageThought=(pin)=>{
   if(!pin)return;
