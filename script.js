@@ -8,9 +8,10 @@ if(mapPanel){
  const mapPins=[...mapPanel.querySelectorAll('.map-pin')];
  const thought=mapPanel.querySelector('.map-thought');
  const thoughtMeta=thought.querySelector('.thought-meta');
+ const thoughtStage=thought.querySelector('.thought-stage');
+ const thoughtIcon=thought.querySelector('.thought-icon');
  const thoughtTitle=thought.querySelector('.thought-title');
  const thoughtText=thought.querySelector('.thought-text');
- const closeThought=thought.querySelector('.thought-close');
  const questCar=mapPanel.querySelector('.quest-car');
  const routeSvg=mapPanel.querySelector('.map-route');
  const routePath=mapPanel.querySelector('.map-route-path');
@@ -20,24 +21,26 @@ if(mapPanel){
  const placeThought=(pin)=>{
   const mapRect=mapPanel.getBoundingClientRect(),pinRect=pin.getBoundingClientRect();
   const width=thought.offsetWidth,height=thought.offsetHeight;
-  const side=pinRect.left+pinRect.width/2<mapRect.left+mapRect.width/2?'right':'left';
   const pinX=pinRect.left+pinRect.width/2-mapRect.left,pinY=pinRect.top+pinRect.height/2-mapRect.top;
+  const side=pinX<mapRect.width/2?'right':'left',gap=28;
+  const left=side==='right'?pinX+gap:pinX-width-gap;
+  const centerY=Math.max(height/2+8,Math.min(mapRect.height-height/2-8,pinY));
   thought.dataset.side=side;
-  thought.style.left=`${Math.max(10,Math.min(mapRect.width-width-10,side==='right'?pinX+21:pinX-width-21))}px`;
-  thought.style.top=`${Math.max(height/2+10,Math.min(mapRect.height-height/2-10,pinY))}px`;
+  thought.style.left=`${Math.max(8,Math.min(mapRect.width-width-8,left))}px`;
+  thought.style.top=`${centerY}px`;
+  thought.style.setProperty('--pointer-y',`${Math.max(24,Math.min(height-24,pinY-(centerY-height/2)))}px`);
  };
  const openStageThought=(pin)=>{
   if(!pin)return;
   mapPins.forEach(item=>{item.classList.toggle('is-active',item===pin);item.setAttribute('aria-expanded',String(item===pin))});
-  selectedPin=pin;thoughtMeta.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')} · ${pin.dataset.time}`;
-  thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
+  selectedPin=pin;thoughtStage.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')}`;thoughtMeta.textContent=pin.dataset.time;
+  thoughtIcon.textContent=['☀','✦','“','★'][Number(pin.dataset.stage)]||'✦';thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
   requestAnimationFrame(()=>placeThought(pin));
  };
  mapPins.forEach(pin=>pin.addEventListener('click',()=>{
   if(selectedPin===pin){closeStageThought();lastAutoPin=pin;return}
   openStageThought(pin);lastAutoPin=pin;
  }));
- closeThought.addEventListener('click',()=>{const pin=selectedPin;closeStageThought();lastAutoPin=pin});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!thought.hidden){const pin=selectedPin;closeStageThought();lastAutoPin=pin;pin?.focus()}});
  window.addEventListener('resize',()=>{if(selectedPin&&!thought.hidden)placeThought(selectedPin)});
  if(questCar&&routeSvg&&routePath&&!reduceMotion&&'IntersectionObserver'in window){
