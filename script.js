@@ -1,7 +1,34 @@
 const menuButton=document.querySelector('.menu');const nav=document.querySelector('#nav');menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')==='true';menuButton.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open);menuButton.textContent=open?'Меню':'Закрыть'});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.textContent='Меню'}));
 const caption=document.querySelector('.learn-caption');if(caption&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const words=['one','two','three','four','five','six'];let step=0;caption.textContent=words[0];window.setInterval(()=>{step=(step+1)%words.length;caption.textContent=words[step]},1000)}
 
-const gameButton=document.querySelector('.game-play');if(gameButton){const screen=gameButton.closest('.screen-frame');const gameCaption=screen.querySelector('.game-caption');let phraseTimer,finishTimer;const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;const speakEnglish=(line)=>{if('speechSynthesis'in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(line);utterance.lang='en-US';utterance.rate=.86;window.speechSynthesis.speak(utterance)}};gameButton.addEventListener('click',()=>{window.clearTimeout(phraseTimer);window.clearTimeout(finishTimer);if('speechSynthesis'in window)window.speechSynthesis.cancel();gameButton.disabled=true;gameButton.innerHTML='<span aria-hidden="true">▶</span> Слушаем…';screen.classList.remove('is-phrase');screen.classList.add('is-playing','is-apple');gameCaption.textContent='Apple — Яблоко';speakEnglish('Apple.');phraseTimer=window.setTimeout(()=>{screen.classList.remove('is-apple');screen.classList.add('is-phrase');gameCaption.textContent='I like apples — Я люблю яблоки';speakEnglish('I like apples.');},1600);finishTimer=window.setTimeout(()=>{screen.classList.remove('is-playing','is-phrase','is-apple');gameCaption.textContent='Нажмите Play, чтобы повторить';gameButton.disabled=false;gameButton.innerHTML='<span aria-hidden="true">↻</span> Play ещё раз';},4300)})}
+const gameButton=document.querySelector('.game-play');
+if(gameButton){
+ const screen=gameButton.closest('.screen-frame');
+ const gameCaption=screen.querySelector('.game-caption');
+ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const timers=[];
+ const clearGameTimers=()=>{timers.forEach(timer=>window.clearTimeout(timer));timers.length=0};
+ const removeGamePhases=()=>screen.classList.remove('is-playing','is-greeting','is-apple','is-phrase','is-thumb','is-wave');
+ const setPhase=(delay,caption,addClass,removeClasses=[])=>timers.push(window.setTimeout(()=>{
+  removeClasses.forEach(className=>screen.classList.remove(className));
+  if(addClass)screen.classList.add(addClass);
+  gameCaption.textContent=caption;
+ },delay));
+ gameButton.addEventListener('click',()=>{
+  clearGameTimers();removeGamePhases();
+  gameButton.disabled=true;gameButton.innerHTML='<span aria-hidden="true">▶</span> Играем…';
+  screen.classList.add('is-playing','is-greeting');
+  gameCaption.textContent='Hello! — Привет!';
+  setPhase(4500,'Look! An apple — Смотри, яблоко!','is-apple',['is-greeting']);
+  setPhase(9000,'APPLE! — Яблоко!','is-phrase',['is-apple']);
+  setPhase(15500,'Great! — Отлично!','is-thumb',['is-phrase']);
+  setPhase(20500,'Bye-bye! — Пока!','is-wave',['is-thumb']);
+  timers.push(window.setTimeout(()=>{
+   removeGamePhases();gameCaption.textContent='Анимация закончилась. Нажмите Play ещё раз.';
+   gameButton.disabled=false;gameButton.innerHTML='<span aria-hidden="true">↻</span> Play ещё раз';
+  },27000));
+ });
+}
 
 const mapPanel=document.querySelector('.map-visual');
 if(mapPanel){
