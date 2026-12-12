@@ -21,21 +21,39 @@ if(mapPanel){
  const closeStageThought=()=>{thought.hidden=true;mapPanel.style.marginBottom='';mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
  const placeThought=(pin)=>{
   const mapRect=mapPanel.getBoundingClientRect(),pinRect=pin.getBoundingClientRect();
-  const width=thought.offsetWidth,height=thought.offsetHeight,pad=10;
+  const width=thought.offsetWidth,height=thought.offsetHeight,pad=12,gap=12;
   const pinX=pinRect.left+pinRect.width/2-mapRect.left,pinY=pinRect.top+pinRect.height/2-mapRect.top;
-  const left=Math.max(pad,Math.min(mapRect.width-width-pad,pinX-width/2));
-  const top=mapRect.height+12;
-  const anchorX=Math.max(left+12,Math.min(left+width-12,pinX)),anchorY=0;
-  const dx=pinX-anchorX,dy=pinY-top;
-  thought.dataset.side='below';
+  if(window.matchMedia('(max-width: 640px)').matches){
+   const top=mapRect.height+12;
+   thought.dataset.side='below';
+   thought.style.left=`${pad}px`;thought.style.top=`${top}px`;
+   thought.style.setProperty('--pointer-length','0px');
+   mapPanel.style.marginBottom=`${height+24}px`;
+   return;
+  }
+  mapPanel.style.marginBottom='';
+  const markerHalf=pinRect.width/2;
+  const rightSpace=mapRect.width-pinX-markerHalf-pad;
+  const leftSpace=pinX-markerHalf-pad;
+  const side=rightSpace>=width+gap?'right':leftSpace>=width+gap?'left':rightSpace>=leftSpace?'right':'left';
+  const rawLeft=side==='right'?pinX+markerHalf+gap:pinX-markerHalf-gap-width;
+  const left=Math.max(pad,Math.min(mapRect.width-width-pad,rawLeft));
+  const top=Math.max(pad,Math.min(mapRect.height-height-pad,pinY-height/2));
+  const edgeX=side==='right'?left:left+width;
+  const edgeY=top+height/2;
+  const dx=pinX-edgeX,dy=pinY-edgeY;
+  thought.dataset.side=side;
   thought.style.left=`${left}px`;thought.style.top=`${top}px`;
-  mapPanel.style.marginBottom=`${height+24}px`;
+  thought.style.setProperty('--pointer-x',side==='right'?'0px':`${width}px`);
+  thought.style.setProperty('--pointer-y',`${pinY-top}px`);
+  thought.style.setProperty('--pointer-length',`${Math.hypot(dx,dy)}px`);
+  thought.style.setProperty('--pointer-angle',`${Math.atan2(dy,dx)}rad`);
  };
  const openStageThought=(pin)=>{
   if(!pin)return;
   mapPins.forEach(item=>{item.classList.toggle('is-active',item===pin);item.setAttribute('aria-expanded',String(item===pin))});
   selectedPin=pin;thoughtStage.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')}`;thoughtTime.textContent=pin.dataset.time;
-  thoughtIcon.textContent=['☀','✦','“','★'][Number(pin.dataset.stage)]||'✦';thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
+  thoughtIcon.dataset.stage=pin.dataset.stage;thoughtIcon.textContent=['☀','⚡','“','★'][Number(pin.dataset.stage)]||'✦';thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
   requestAnimationFrame(()=>placeThought(pin));
  };
  mapPins.forEach(pin=>pin.addEventListener('click',()=>{
@@ -47,20 +65,30 @@ if(mapPanel){
  if(questCar&&routeSvg&&routePath&&!reduceMotion&&'IntersectionObserver'in window){
   const duration=24000,pathLength=routePath.getTotalLength();
   const animateCar=now=>{
-   raf=0;if(!visible)return;if(startTime===null)startTime=now;
+   raf=0;if(!visible)return;
+   if(startTime===null){
+    startTime=now;
+    const endPin=mapPins[mapPins.length-1],mapRect=mapPanel.getBoundingClientRect(),endRect=endPin.getBoundingClientRect();
+    const endX=endRect.left+endRect.width/2-mapRect.left,endY=endRect.top+endRect.height/2-mapRect.top;
+    window.mapCarStopDistance=pathLength;
+    for(let d=pathLength;d>0;d-=.25){const p=routePath.getPointAtLength(d);const px=p.x*mapRect.width/100,py=p.y*mapRect.height/100;if(Math.hypot(px-endX,py-endY)>=72){window.mapCarStopDistance=d;break}}
+   }
    const phase=((now-startTime)%duration)/duration*Math.PI*2;
    const progress=(1-Math.cos(phase))/2,direction=Math.sin(phase)>=0?1:-1;
    const distance=pathLength*progress,point=routePath.getPointAtLength(distance);
-   const sample=routePath.getPointAtLength(Math.max(0,Math.min(pathLength,distance+direction*.35)));
-   const dx=(sample.x-point.x)*routeSvg.clientWidth/100,dy=(sample.y-point.y)*routeSvg.clientHeight/100;
-   questCar.style.left=`${point.x}%`;questCar.style.top=`${point.y}%`;
-   questCar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
+   const displayDistance=Math.min(distance,window.mapCarStopDistance||pathLength);
+   const displayPoint=routePath.getPointAtLength(displayDistance);
+   let sampleDistance=Math.max(0,Math.min(window.mapCarStopDistance||pathLength,displayDistance+direction*.35));
+   let sample=routePath.getPointAtLength(sampleDistance);
+   if(Math.abs(sample.x-displayPoint.x)+Math.abs(sample.y-displayPoint.y)<.001){sample=routePath.getPointAtLength(Math.max(0,displayDistance-.35))}
+   const dx=(sample.x-displayPoint.x)*routeSvg.clientWidth/100,dy=(sample.y-displayPoint.y)*routeSvg.clientHeight/100;
+   questCar.style.left=`${displayPoint.x}%`;questCar.style.top=`${displayPoint.y}%`;
+   questCar.style.transform=`${translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
    let nearest=null,nearestDistance=Infinity;
    for(const pin of mapPins){const x=parseFloat(pin.style.left||getComputedStyle(pin).left)/mapPanel.clientWidth*100;const y=parseFloat(pin.style.top||getComputedStyle(pin).top)/mapPanel.clientHeight*100;const delta=Math.hypot(point.x-x,point.y-y);if(delta<nearestDistance){nearestDistance=delta;nearest=pin}}
    if(nearestDistance<6.5&&nearest!==lastAutoPin){openStageThought(nearest);lastAutoPin=nearest}
    raf=requestAnimationFrame(animateCar);
-  };
-  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!raf){startTime=null;raf=requestAnimationFrame(animateCar)}else if(!visible){cancelAnimationFrame(raf);raf=0;startTime=null}},{threshold:.01});
+  };  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!raf){startTime=null;raf=requestAnimationFrame(animateCar)}else if(!visible){cancelAnimationFrame(raf);raf=0;startTime=null}},{threshold:.01});
   observer.observe(mapPanel);
  }
 }
