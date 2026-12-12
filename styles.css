@@ -728,3 +728,6 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .testimonial-quote{order:1!important}
 .testimonial-author{order:2!important}
 .testimonial-illustration{order:3!important}
+
+/* Keep FAQ question text dark; the base summary span rule must not tint it orange. */
+.faq-new .faq-list summary span{color:#1E2A38!important;font-size:15px!important;line-height:1.45!important}
