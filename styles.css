@@ -858,3 +858,11 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 }
 
 .teacher-intro .teacher-benefit-icon{color:#FF8C42!important}
+
+/* Force the benefit SVG artwork to use the brand orange, including its paths. */
+.teacher-intro .teacher-benefit-row > .teacher-benefit-icon,
+.teacher-intro .teacher-benefit-row > .teacher-benefit-icon *{
+  color:#FF8C42!important;
+  stroke:#FF8C42!important;
+  fill:none!important;
+}
