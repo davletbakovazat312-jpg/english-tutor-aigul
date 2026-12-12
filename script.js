@@ -17,6 +17,7 @@ if(gameButton){
  gameButton.addEventListener('click',()=>{
   clearGameTimers();removeGamePhases();
   gameButton.disabled=false;gameButton.innerHTML='<span aria-hidden="true">▶</span> Смотреть игру';
+  if(reducedMotion){screen.classList.add('is-playing','is-apple','is-phrase');gameCaption.textContent='APPLE! — Яблоко! Сюжет показан без движения.';return;}
   screen.classList.add('is-playing','is-greeting');
   gameCaption.textContent='Hello! — Привет!';
   setPhase(4500,'Look! An apple — Смотри, яблоко!','is-apple',['is-greeting']);
@@ -24,7 +25,7 @@ if(gameButton){
   setPhase(15500,'Great! — Отлично!','is-thumb',['is-phrase','is-apple']);
   setPhase(20500,'Bye-bye! — Пока!','is-wave',['is-thumb']);
   timers.push(window.setTimeout(()=>{
-   removeGamePhases();gameCaption.textContent='Анимация закончилась. Нажмите Play ещё раз.';
+   removeGamePhases();gameCaption.textContent='Анимация закончилась. Нажмите «Смотреть игру» ещё раз.';
    gameButton.disabled=false;gameButton.innerHTML='<span aria-hidden="true">▶</span> Смотреть игру';
   },27000));
  });
