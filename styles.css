@@ -710,3 +710,6 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
  .word-wave animate{display:none!important}
  .screen-frame.is-apple .game-apple-float,.screen-frame.is-playing .kitty-one{animation:none!important}
 }
+
+/* Final hero correction: keep the headline compact and its result phrase accented. */
+.hero h1 em{color:#FF8C42!important}
