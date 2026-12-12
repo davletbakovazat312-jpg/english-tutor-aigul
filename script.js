@@ -38,7 +38,6 @@ if(mapPanel){
  const thoughtMeta=thought.querySelector('.thought-meta');
  const thoughtTime=thought.querySelector('.thought-time-value');
  const thoughtStage=thought.querySelector('.thought-stage');
- const thoughtIcon=thought.querySelector('.thought-icon');
  const thoughtTitle=thought.querySelector('.thought-title');
  const thoughtText=thought.querySelector('.thought-text');
  const questCar=mapPanel.querySelector('.quest-car');
@@ -60,7 +59,7 @@ if(mapPanel){
   if(!pin)return;
   mapPins.forEach(item=>{item.classList.toggle('is-active',item===pin);item.setAttribute('aria-expanded',String(item===pin))});
   selectedPin=pin;thoughtStage.textContent=`ЭТАП ${String(Number(pin.dataset.stage)+1).padStart(2,'0')}`;thoughtTime.textContent=pin.dataset.time;
-  thoughtIcon.dataset.stage=pin.dataset.stage;thoughtIcon.textContent=['☀','⚡','“','★'][Number(pin.dataset.stage)]||'✦';thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
+  thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
   requestAnimationFrame(()=>placeThought(pin));
  };
  mapPanel.style.marginBottom='248px';
