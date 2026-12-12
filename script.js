@@ -96,7 +96,10 @@ if(mapPanel){
    raf=0;if(!visible)return;
    if(startTime===null){
     startTime=now;
-    const endPin=mapPins[mapPins.length-1],mapRect=mapPanel.getBoundingClientRect(),endRect=endPin.getBoundingClientRect();
+    const firstPin=mapPins[0],endPin=mapPins[mapPins.length-1],mapRect=mapPanel.getBoundingClientRect(),firstRect=firstPin.getBoundingClientRect(),endRect=endPin.getBoundingClientRect();
+    const firstX=firstRect.left+firstRect.width/2-mapRect.left,firstY=firstRect.top+firstRect.height/2-mapRect.top;
+    window.mapCarStartDistance=0;
+    for(let d=0;d<pathLength;d+=.25){const p=routePath.getPointAtLength(d);const px=p.x*mapRect.width/100,py=p.y*mapRect.height/100;if(Math.hypot(px-firstX,py-firstY)>=64){window.mapCarStartDistance=d;break}}
     const endX=endRect.left+endRect.width/2-mapRect.left,endY=endRect.top+endRect.height/2-mapRect.top;
     window.mapCarStopDistance=pathLength;
     for(let d=pathLength;d>0;d-=.25){const p=routePath.getPointAtLength(d);const px=p.x*mapRect.width/100,py=p.y*mapRect.height/100;if(Math.hypot(px-endX,py-endY)>=72){window.mapCarStopDistance=d;break}}
@@ -104,7 +107,7 @@ if(mapPanel){
    const phase=((now-startTime)%duration)/duration*Math.PI*2;
    const progress=(1-Math.cos(phase))/2,direction=Math.sin(phase)>=0?1:-1;
    const distance=pathLength*progress,point=routePath.getPointAtLength(distance);
-   const displayDistance=Math.min(distance,window.mapCarStopDistance||pathLength);
+   const displayDistance=Math.max(window.mapCarStartDistance||0,Math.min(distance,window.mapCarStopDistance||pathLength));
    const displayPoint=routePath.getPointAtLength(displayDistance);
    let sampleDistance=Math.max(0,Math.min(window.mapCarStopDistance||pathLength,displayDistance+direction*.35));
    let sample=routePath.getPointAtLength(sampleDistance);
