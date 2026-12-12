@@ -885,3 +885,17 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
   .teacher-intro .teacher-benefits{flex-direction:column!important}
   .teacher-intro .teacher-benefits>article{height:auto}
 }
+
+/* Testimonial visual accents; star glyphs are decorative within clearly labelled sample cards. */
+.testimonial-card .testimonial-stars{
+  position:absolute;top:20px;right:20px;width:82px;height:16px;
+  color:#FF8C42;pointer-events:none;
+}
+.testimonial-card .testimonial-stars svg{display:block;width:100%;height:100%;fill:currentColor}
+.trust-strip>div>strong{font-size:24px!important;font-weight:800!important}
+.testimonial-illustration{opacity:1!important}
+.testimonial-illustration *{stroke:#1E2A38!important;stroke-opacity:.5!important}
+@media(max-width:640px){
+  .trust-strip>div>strong{font-size:24px!important}
+  .testimonial-card .testimonial-stars{top:17px;right:16px;width:76px;height:15px}
+}
