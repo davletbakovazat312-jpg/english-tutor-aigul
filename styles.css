@@ -502,7 +502,7 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .trust-strip strong{color:#FF8C42!important;font-family:'Manrope',Arial,sans-serif;font-size:clamp(27px,2.3vw,32px)!important;font-weight:800;line-height:1}
 .trust-strip>div{border-right-color:#D2DCE6!important}
 .testimonial-card{position:relative}
-.testimonial-card::before{content:"★★★★★";position:absolute;top:24px;right:22px;color:#FF8C42;font-family:Arial,sans-serif;font-size:11px;line-height:1;letter-spacing:2px;white-space:nowrap;pointer-events:none}
+
 .testimonial-icon,.testimonial-icon.star,.testimonial-icon.smile{background:#FF8C42!important;color:#FFFFFF!important}
 .testimonial-quote{position:relative}
 
