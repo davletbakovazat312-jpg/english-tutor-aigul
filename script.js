@@ -107,31 +107,3 @@ if(mapPanel){
 const demoBookingForm=document.querySelector("#trial-form");
 if(demoBookingForm){demoBookingForm.addEventListener("submit",event=>{event.preventDefault();const status=document.querySelector("#form-status");if(status)status.textContent="Заявка не отправлена: форма демонстрационная. Напишите Айгуль в сообщество ВКонтакте."})}
 
-// Keep each FAQ question at its original viewport position during answer expansion.
-const faqList=document.querySelector(".faq-new .faq-list");
-if(faqList){
- faqList.querySelectorAll("details").forEach(details=>{
-  const summary=details.querySelector("summary");
-  if(!summary)return;
-  let originalTop=null;
-  const rememberPosition=()=>{originalTop=details.open?null:summary.getBoundingClientRect().top};
-  summary.addEventListener("pointerdown",rememberPosition);
-  summary.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" ")rememberPosition()});
-  details.addEventListener("toggle",()=>{
-   if(!details.open||originalTop===null)return;
-   const top=originalTop;originalTop=null;
-   let frame=0;
-   const restorePosition=()=>{
-    const delta=summary.getBoundingClientRect().top-top;
-    if(Math.abs(delta)>1){
-     const root=document.documentElement,previousBehavior=root.style.scrollBehavior;
-     root.style.scrollBehavior="auto";
-     window.scrollTo(window.scrollX,window.scrollY+delta);
-     root.style.scrollBehavior=previousBehavior;
-    }
-    if(frame++<24)requestAnimationFrame(restorePosition);
-   };
-   requestAnimationFrame(restorePosition);
-  });
- });
-}
