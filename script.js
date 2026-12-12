@@ -69,10 +69,7 @@ if(mapPanel){
   thoughtText.textContent=pin.dataset.copy;
   thought.hidden=false;
   if(!reduceMotion&&typeof thought.animate==='function'){
-   thought.animate([
-    {opacity:0,transform:'translateY(calc(-50% + 7px)) scale(.985)'},
-    {opacity:1,transform:'translateY(-50%) scale(1)'}
-   ],{duration:230,easing:'cubic-bezier(.2,.7,.25,1)'});
+   thought.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
   }
   requestAnimationFrame(placeThought);
  };
