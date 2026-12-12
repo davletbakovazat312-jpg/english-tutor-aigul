@@ -607,3 +607,16 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 
 .game-apple{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s ease}
 .screen-frame.is-apple .game-apple{opacity:1}
+
+
+/* Translator game polish: keep world-position and motion transforms on separate SVG groups. */
+.game-apple-float{transform-box:fill-box;transform-origin:center}
+.screen-frame.is-apple .game-apple-float{animation:apple-bob 2s ease-in-out infinite}
+.screen-frame.is-playing .kitty-one{animation:kitty-breathe 2s ease-in-out infinite}
+.screen-frame.is-playing .kitty-scarf-tail{transform-box:fill-box;transform-origin:0 50%;animation:scarf-flutter 2.4s ease-in-out infinite}
+.screen-frame .game-play{min-height:44px;padding:12px 32px;cursor:pointer}
+.screen-frame .game-play:disabled{cursor:pointer}
+@keyframes kitty-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes apple-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes scarf-flutter{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.screen-frame.is-apple .game-apple-float,.screen-frame.is-playing .kitty-scarf-tail{animation:none!important}}
