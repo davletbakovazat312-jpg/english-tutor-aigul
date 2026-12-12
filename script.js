@@ -83,7 +83,7 @@ if(mapPanel){
    if(Math.abs(sample.x-displayPoint.x)+Math.abs(sample.y-displayPoint.y)<.001){sample=routePath.getPointAtLength(Math.max(0,displayDistance-.35))}
    const dx=(sample.x-displayPoint.x)*routeSvg.clientWidth/100,dy=(sample.y-displayPoint.y)*routeSvg.clientHeight/100;
    questCar.style.left=`${displayPoint.x}%`;questCar.style.top=`${displayPoint.y}%`;
-   questCar.style.transform=`${translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
+   questCar.style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
    let nearest=null,nearestDistance=Infinity;
    for(const pin of mapPins){const x=parseFloat(pin.style.left||getComputedStyle(pin).left)/mapPanel.clientWidth*100;const y=parseFloat(pin.style.top||getComputedStyle(pin).top)/mapPanel.clientHeight*100;const delta=Math.hypot(point.x-x,point.y-y);if(delta<nearestDistance){nearestDistance=delta;nearest=pin}}
    if(nearestDistance<6.5&&nearest!==lastAutoPin){openStageThought(nearest);lastAutoPin=nearest}
