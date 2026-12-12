@@ -899,3 +899,9 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
   .trust-strip>div>strong{font-size:24px!important}
   .testimonial-card .testimonial-stars{top:17px;right:16px;width:76px;height:15px}
 }
+
+/* Reserve a clear row for the decorative stars after the review labels are removed. */
+.results-section .testimonial-card{padding-top:48px!important}
+@media(max-width:640px){
+  .results-section .testimonial-card{padding-top:44px!important}
+}
