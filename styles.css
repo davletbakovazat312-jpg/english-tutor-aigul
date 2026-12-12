@@ -521,3 +521,23 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 .testimonial-author{color:#1E2A38!important;font-weight:700!important}
 .testimonial-author strong{color:#1E2A38!important;font-weight:800!important}
 @media(max-width:640px){.testimonial-illustration{width:108px;height:64px;margin:8px 0 6px auto}}
+
+/* Map stage popover: compact card, clear anchor, friendly stage accents. */
+.modern-map .map-thought{width:min(232px,calc(100% - 20px));padding:14px 15px 15px;border:1px solid #C8D6E3;border-radius:18px;background:#FFFFFF;box-shadow:0 8px 22px rgba(30,42,56,.12);color:#1E2A38}
+.map-thought::before{content:"";display:block;width:12px;height:1.5px;position:absolute;top:var(--pointer-y,50%);bottom:auto;left:-12px;border:0;border-radius:0;background:#91A7BA;transform:translateY(-50%)}
+.map-thought::after{display:none!important}
+.map-thought[data-side="left"]::before{left:auto;right:-12px}
+.thought-meta-row{display:flex;align-items:center;gap:7px;margin:0 0 8px}
+.thought-stage{color:#718194;font:700 9px/1 var(--sans);letter-spacing:.09em}
+.thought-meta{display:inline-flex;align-items:center;min-height:20px;padding:4px 8px;border-radius:999px;background:#FF8C42;color:#1E2A38;font:800 9px/1 var(--sans);letter-spacing:.035em}
+.thought-title-row{display:flex;align-items:center;gap:8px}
+.thought-icon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#FFF0E4;color:#E9772E;font:600 15px/1 var(--sans)}
+.thought-title{padding:0;color:#1E2A38;font:650 17px/1.2 'Oswald','Arial Narrow',sans-serif}
+.thought-text{margin:8px 0 0;color:#526477;font:400 11.5px/1.45 var(--sans)}
+@media(max-width:640px){
+ .modern-map .map-thought{width:min(218px,calc(100% - 16px));padding:12px 13px 13px;border-radius:15px}
+ .thought-meta-row{gap:6px;margin-bottom:7px}
+ .thought-icon{flex-basis:23px;width:23px;height:23px;font-size:14px}
+ .thought-title{font-size:15px}
+ .thought-text{font-size:10.5px;line-height:1.4;margin-top:7px}
+}
