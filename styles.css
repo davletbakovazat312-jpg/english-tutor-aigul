@@ -905,3 +905,8 @@ h1,h2,h3,.quest-card h3,.trial-form h3,.faq-mark{font-family:'Manrope',Arial,san
 @media(max-width:640px){
   .results-section .testimonial-card{padding-top:44px!important}
 }
+
+
+/* Keep the lesson invitation prominent and the review-status note clear. */
+.results-heading .results-subheading{max-width:720px!important;margin:14px 0 0!important;color:#5A6B7C!important;font-size:clamp(17px,1.35vw,19px)!important;line-height:1.65!important}
+.results-heading .results-disclosure{display:block;margin-top:14px;color:#5A6B7C;font-size:14px;line-height:1.6}
