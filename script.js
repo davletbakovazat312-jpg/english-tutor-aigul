@@ -46,36 +46,15 @@ if(mapPanel){
  const routePath=mapPanel.querySelector('.map-route-path');
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let selectedPin=null,lastAutoPin=null,manualSelection=false,raf=0,startTime=null,visible=false;
- const closeStageThought=()=>{thought.hidden=true;mapPanel.style.marginBottom='';mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
+ const closeStageThought=()=>{thought.hidden=true;mapPins.forEach(pin=>{pin.classList.remove('is-active');pin.setAttribute('aria-expanded','false')});selectedPin=null};
  const placeThought=(pin)=>{
-  const mapRect=mapPanel.getBoundingClientRect(),pinRect=pin.getBoundingClientRect();
-  const width=thought.offsetWidth,height=thought.offsetHeight,pad=12,gap=12;
-  const pinX=pinRect.left+pinRect.width/2-mapRect.left,pinY=pinRect.top+pinRect.height/2-mapRect.top;
-  if(window.matchMedia('(max-width: 760px)').matches){
-   const top=mapRect.height+12;
-   thought.dataset.side='below';
-   thought.style.left=`${pad}px`;thought.style.top=`${top}px`;
-   thought.style.setProperty('--pointer-length','0px');
-   mapPanel.style.marginBottom=`${height+24}px`;
-   return;
-  }
-  mapPanel.style.marginBottom='';
-  const markerHalf=pinRect.width/2;
-  const rightSpace=mapRect.width-pinX-markerHalf-pad;
-  const leftSpace=pinX-markerHalf-pad;
-  const side=rightSpace>=width+gap?'right':leftSpace>=width+gap?'left':rightSpace>=leftSpace?'right':'left';
-  const rawLeft=side==='right'?pinX+markerHalf+gap:pinX-markerHalf-gap-width;
-  const left=Math.max(pad,Math.min(mapRect.width-width-pad,rawLeft));
-  const top=Math.max(pad,Math.min(mapRect.height-height-pad,pinY-height/2));
-  const edgeX=side==='right'?left:left+width;
-  const edgeY=top+height/2;
-  const dx=pinX-edgeX,dy=pinY-edgeY;
-  thought.dataset.side=side;
-  thought.style.left=`${left}px`;thought.style.top=`${top}px`;
-  thought.style.setProperty('--pointer-x',side==='right'?'0px':`${width}px`);
-  thought.style.setProperty('--pointer-y',`${pinY-top}px`);
-  thought.style.setProperty('--pointer-length',`${Math.max(0,Math.min(24,Math.hypot(dx,dy)-markerHalf))}px`);
-  thought.style.setProperty('--pointer-angle',`${Math.atan2(dy,dx)}rad`);
+  if(!pin)return;
+  const mapRect=mapPanel.getBoundingClientRect(),pad=12;
+  thought.dataset.side='below';
+  thought.style.left=`${pad}px`;
+  thought.style.top=`${mapRect.height+12}px`;
+  thought.style.setProperty('--pointer-length','0px');
+  mapPanel.style.marginBottom='248px';
  };
  const openStageThought=(pin)=>{
   if(!pin)return;
@@ -84,11 +63,13 @@ if(mapPanel){
   thoughtIcon.dataset.stage=pin.dataset.stage;thoughtIcon.textContent=['☀','⚡','“','★'][Number(pin.dataset.stage)]||'✦';thoughtTitle.textContent=pin.dataset.title;thoughtText.textContent=pin.dataset.copy;thought.hidden=false;
   requestAnimationFrame(()=>placeThought(pin));
  };
+ mapPanel.style.marginBottom='248px';
  mapPins.forEach(pin=>pin.addEventListener('click',()=>{
   manualSelection=true;
-  if(selectedPin===pin){closeStageThought();lastAutoPin=pin;return}
+  if(selectedPin===pin){lastAutoPin=pin;return}
   openStageThought(pin);lastAutoPin=pin;
  }));
+ openStageThought(mapPins[0]);lastAutoPin=mapPins[0];
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!thought.hidden){const pin=selectedPin;closeStageThought();lastAutoPin=pin;pin?.focus()}});
  window.addEventListener('resize',()=>{if(selectedPin&&!thought.hidden)placeThought(selectedPin)});
  if(questCar&&routeSvg&&routePath&&!reduceMotion&&'IntersectionObserver'in window){
